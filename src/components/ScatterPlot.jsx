@@ -249,6 +249,7 @@ export default function ScatterPlot({ pairs, beta0, beta1, xLabel, yLabel, xUnit
   const modalCanvasRef = useRef(null)
   const [isExpanded, setIsExpanded] = useState(false)
   const [isOpen, setIsOpen] = useState(false)
+  const [tableOpen, setTableOpen] = useState(true)
 
   const args = [pairs, beta0, beta1, xLabel, yLabel, xUnit, yUnit]
 
@@ -387,10 +388,20 @@ export default function ScatterPlot({ pairs, beta0, beta1, xLabel, yLabel, xUnit
 
             {/* Data table */}
             <div style={{ marginTop: 28 }}>
-              <h4 style={{ margin: '0 0 12px 0', fontSize: '1rem', fontWeight: 700, color: '#222222' }}>
-                Observation Data Table
-              </h4>
-              <div style={{ overflowX: 'auto' }}>
+              <button
+                onClick={() => setTableOpen(!tableOpen)}
+                style={{
+                  width: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center',
+                  background: '#f5f5f5', border: '1px solid #ebebeb', borderRadius: tableOpen ? '10px 10px 0 0' : 10,
+                  padding: '12px 16px', cursor: 'pointer', marginBottom: 0,
+                }}
+              >
+                <h4 style={{ margin: 0, fontSize: '1rem', fontWeight: 700, color: '#222222' }}>
+                  Observation Data Table
+                </h4>
+                <span style={{ fontSize: 13, color: '#717171', transform: tableOpen ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s' }}>▼</span>
+              </button>
+              {tableOpen && <div style={{ overflowX: 'auto', border: '1px solid #ebebeb', borderTop: 'none', borderRadius: '0 0 10px 10px' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '0.92rem' }}>
                   <thead>
                     <tr style={{ background: '#f5f5f5' }}>
@@ -423,10 +434,10 @@ export default function ScatterPlot({ pairs, beta0, beta1, xLabel, yLabel, xUnit
                     })}
                   </tbody>
                 </table>
-              </div>
-              <p style={{ margin: '12px 0 0 0', fontSize: '0.85rem', color: '#717171' }}>
+              </div>}
+              {tableOpen && <p style={{ margin: '10px 0 0 0', fontSize: '0.85rem', color: '#717171' }}>
                 Green residuals = actual y was above the regression line. Red residuals = actual y was below.
-              </p>
+              </p>}
             </div>
           </div>
         </div>
