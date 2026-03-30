@@ -2,17 +2,22 @@ import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { skills } from '../data/skills'
 import SkillCard from '../components/SkillCard'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
 
 export default function Home() {
   const navigate = useNavigate()
-  const [savedResults, setSavedResults] = useState([])
+  const { user, signOut } = useAuth()
+  const [savedCount, setSavedCount] = useState(0)
 
   useEffect(() => {
-    const stored = localStorage.getItem('econskills-results')
-    if (stored) {
-      setSavedResults(JSON.parse(stored))
-    }
-  }, [])
+    if (!user) return
+    supabase
+      .from('results')
+      .select('id', { count: 'exact', head: true })
+      .eq('user_id', user.id)
+      .then(({ count }) => setSavedCount(count ?? 0))
+  }, [user])
 
   const handleOpen = (skillId) => {
     navigate(`/skill/${skillId}`)
@@ -28,17 +33,26 @@ export default function Home() {
           </div>
           <p className="subtitle">Econometrics tools for university students</p>
         </div>
-        <button
-          className="saved-btn"
-          onClick={() => navigate('/saved')}
-          id="toggle-saved-results"
-        >
-          <span className="saved-icon">📋</span>
-          Saved Results
-          {savedResults.length > 0 && (
-            <span className="badge">{savedResults.length}</span>
-          )}
-        </button>
+        <div style={{ display: 'flex', gap: '12px', alignItems: 'center' }}>
+          <button
+            className="saved-btn"
+            onClick={() => navigate('/saved')}
+            id="toggle-saved-results"
+          >
+            <span className="saved-icon">📋</span>
+            Saved Results
+            {savedCount > 0 && (
+              <span className="badge">{savedCount}</span>
+            )}
+          </button>
+          <button
+            className="saved-btn"
+            onClick={signOut}
+            style={{ background: 'none', border: '1px solid #ebebeb' }}
+          >
+            Sign Out
+          </button>
+        </div>
       </header>
 
       <main className="skills-grid" id="skills-grid">

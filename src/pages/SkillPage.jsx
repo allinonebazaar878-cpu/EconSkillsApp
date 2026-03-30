@@ -3,6 +3,8 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { skills } from '../data/skills'
 import OLSResults from '../components/OLSResults'
 import Toast from '../components/Toast'
+import { supabase } from '../lib/supabase'
+import { useAuth } from '../contexts/AuthContext'
 
 const WIZARD_STEPS = [
   { key: 'xVar', label: 'What is your x variable?', placeholder: 'e.g. Study Hours', hint: 'The variable that does the predicting.' },
@@ -12,6 +14,7 @@ const WIZARD_STEPS = [
 ]
 
 function Skill1Content({ skill, navigate }) {
+  const { user } = useAuth()
   const [wizardStep, setWizardStep] = useState(0)
   const [wizardData, setWizardData] = useState({ xVar: '', xUnit: '', yVar: '', yUnit: '' })
   const [wizardComplete, setWizardComplete] = useState(false)
@@ -52,21 +55,19 @@ function Skill1Content({ skill, navigate }) {
     setPairs(pairs.filter((_, i) => i !== index))
   }
 
-  const handleSave = () => {
-    try {
-      const existing = JSON.parse(localStorage.getItem('econskills-results') || '[]')
-      existing.push({
-        skillId: skill.id,
-        skillName: skill.name,
-        data: `${wizardData.xVar} → ${wizardData.yVar} | ${pairs.length} data pairs`,
-        wizardData,
-        pairs,
-        timestamp: new Date().toISOString()
-      })
-      localStorage.setItem('econskills-results', JSON.stringify(existing))
-      setNotification({ message: 'Result saved successfully!', type: 'success' })
-    } catch (err) {
+  const handleSave = async () => {
+    const { error } = await supabase.from('results').insert({
+      user_id: user.id,
+      skill_id: skill.id,
+      skill_name: skill.name,
+      data: `${wizardData.xVar} → ${wizardData.yVar} | ${pairs.length} data pairs`,
+      wizard_data: wizardData,
+      pairs,
+    })
+    if (error) {
       setNotification({ message: 'Failed to save result.', type: 'error' })
+    } else {
+      setNotification({ message: 'Result saved successfully!', type: 'success' })
     }
   }
 

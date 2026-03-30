@@ -22,3 +22,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+.vercel
+
+# Environment variables and secrets
+.env
+.env.*
+*.json.secret
+client_secret*.json
